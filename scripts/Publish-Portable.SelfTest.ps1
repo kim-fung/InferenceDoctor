@@ -167,7 +167,8 @@ function Test-PayloadRolePolicy {
     $app = 'InferenceDoctor/1.0.0'
     $pack = 'runtimepack.Microsoft.NETCore.App.Runtime.win-x64/10.0.16'
     $runtime = @{ 'System.Private.CoreLib.dll' = @{}; 'System.Runtime.dll' = @{} }
-    $native = @{ 'hostfxr.dll' = @{}; 'hostpolicy.dll' = @{}; 'coreclr.dll' = @{}; 'clrjit.dll' = @{} }
+    $symbolReader = 'Microsoft.DiaSymReader.Native.amd64.dll'
+    $native = @{ 'hostfxr.dll' = @{}; 'hostpolicy.dll' = @{}; 'coreclr.dll' = @{}; 'clrjit.dll' = @{}; $symbolReader = @{} }
     $manifest = @{
         runtimeTarget = @{ name = $target }
         targets = @{ $target = @{ $app = @{ runtime = @{ 'InferenceDoctor.dll' = @{} } }; $pack = @{ runtime = $runtime; native = $native } } }
@@ -176,6 +177,9 @@ function Test-PayloadRolePolicy {
     $inventory = New-Inventory
     foreach ($name in (@($runtime.Keys) + @($native.Keys) + 'InferenceDoctor.dll')) { $inventory.Add($name, ('1' * 64)) }
     Assert-PayloadDependencies $manifest $inventory '10.0.16'
+    $native.Remove($symbolReader)
+    Assert-PublisherRefusal { Assert-PayloadDependencies $manifest $inventory '10.0.16' } InvalidPayload
+    $native.Add($symbolReader, @{})
     Assert-PublisherRefusal { Assert-PayloadDependencies $manifest $inventory '10.0.17' } InvalidPayload
     $null = $inventory.Remove('coreclr.dll')
     Assert-PublisherRefusal { Assert-PayloadDependencies $manifest $inventory '10.0.16' } InvalidPayload
@@ -235,7 +239,16 @@ function Invoke-PublisherSelfTest {
             Assert-PublisherTest ([IO.File]::ReadAllText((Join-Path $stage 'sentinel.txt')) -ceq 'original') 'original stream extraction'
         } finally { $stream.Dispose() }
         Assert-PublisherRefusal { Compare-PayloadInventory $inventory @{ 'sentinel.txt' = $wrong } } ArchiveMismatch
-        foreach ($names in @(@('../outside.txt'), @('Case.txt','case.txt'), @('file.txt:ads'), @('con.txt'))) {
+        $dac = 'mscordaccore_amd64_amd64_10.0.1626.57010.dll'
+        $dacZip = Join-Path $root 'runtime-dac.zip'
+        New-SyntheticArchive $dacZip @($dac) 'synthetic diagnostics component'
+        $stream = [IO.File]::OpenRead($dacZip)
+        try {
+            $dacInventory = Expand-CheckedZip $stream (New-OwnedDirectory $root 'DAC staging ')
+            Assert-PublisherTest ($dacInventory.ContainsKey($dac)) 'versioned x64 DAC filename'
+        } finally { $stream.Dispose() }
+        foreach ($names in @(@('../outside.txt'), @('Case.txt','case.txt'), @('file.txt:ads'), @('con.txt'),
+                @('other_amd64.dll'), @('mscordaccore_amd64_amd64_10..26.1.dll'))) {
             $unsafe = Join-Path $root ([guid]::NewGuid().ToString('N') + '.zip')
             New-SyntheticArchive $unsafe $names 'unsafe'
             $stream = [IO.File]::OpenRead($unsafe)

@@ -125,7 +125,7 @@ function Invoke-PayloadUse([object[]]$Leases, [scriptblock]$Use) {
 function Test-PayloadName([string]$Name) {
     # This project has no content items, satellite libraries or package dependencies.
     # The framework publish is flat. Do not accept an arbitrary application DLL name.
-    $Name -cmatch '\A(?:InferenceDoctor\.(?:exe|dll|deps\.json|runtimeconfig\.json)|(?:LICENSE-InferenceDoctor|LICENSE-dotnet|THIRD-PARTY-NOTICES-dotnet)\.txt|(?:hostfxr|hostpolicy|coreclr|clrjit|clrgc|clrgcexp|clretwrc|mscordaccore(?:_amd64_amd64_[0-9.]+)?|mscordbi|mscorrc|msquic|createdump|mscorlib|netstandard|WindowsBase|Microsoft\.(?:CSharp|VisualBasic(?:\.Core)?|Win32\.[A-Za-z0-9.]+)|System(?:\.[A-Za-z0-9.]+)?)\.dll|createdump\.exe)\z'
+    $Name -cmatch '\A(?:InferenceDoctor\.(?:exe|dll|deps\.json|runtimeconfig\.json)|(?:LICENSE-InferenceDoctor|LICENSE-dotnet|THIRD-PARTY-NOTICES-dotnet)\.txt|(?:hostfxr|hostpolicy|coreclr|clrjit|clrgc|clrgcexp|clretwrc|mscordaccore(?:_amd64_amd64_[0-9.]+)?|mscordbi|mscorrc|msquic|createdump|mscorlib|netstandard|WindowsBase|Microsoft\.(?:CSharp|DiaSymReader\.Native\.amd64|VisualBasic(?:\.Core)?|Win32\.[A-Za-z0-9.]+)|System(?:\.[A-Za-z0-9.]+)?)\.dll|createdump\.exe)\z'
 }
 
 function Expand-CheckedZip([IO.Stream]$Stream, [string]$Destination, [switch]$Synthetic) {
@@ -137,7 +137,9 @@ function Expand-CheckedZip([IO.Stream]$Stream, [string]$Destination, [switch]$Sy
         foreach ($entry in $archive.Entries) {
             $name = $entry.FullName
             $unixType = ($entry.ExternalAttributes -shr 16) -band 0xf000
-            if ($name -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9.-]{0,159}\z' -or
+            $flatName = $name -cmatch '\A[A-Za-z0-9][A-Za-z0-9.-]{0,159}\z' -or
+                $name -cmatch '\Amscordaccore_amd64_amd64_[0-9]+(?:\.[0-9]+){3}\.dll\z'
+            if ($name.Length -gt 160 -or !$flatName -or
                 $name.EndsWith('.') -or $name -match '\A(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|\z)' -or
                 !$seen.Add($name) -or ($entry.ExternalAttributes -band 0x450) -or
                 $unixType -notin @(0, 0x8000) -or (!$Synthetic -and !(Test-PayloadName $name)) -or
@@ -231,7 +233,7 @@ function Assert-PayloadDependencies($Deps, $Inventory, [string]$RuntimeVersion) 
     foreach ($role in 'native','runtime') {
         $assets = $libraries[$runtime][$role]
         if ($assets -isnot [Collections.IDictionary]) { throw 'InvalidPayload' }
-        $required = if ($role -ceq 'native') { @('hostfxr.dll','hostpolicy.dll','coreclr.dll','clrjit.dll') }
+        $required = if ($role -ceq 'native') { @('hostfxr.dll','hostpolicy.dll','coreclr.dll','clrjit.dll','Microsoft.DiaSymReader.Native.amd64.dll') }
             else { @('System.Private.CoreLib.dll','System.Runtime.dll') }
         foreach ($name in $required) { if ($name -cnotin $assets.Keys) { throw 'InvalidPayload' } }
         foreach ($name in $assets.Keys) {
@@ -242,13 +244,14 @@ function Assert-PayloadDependencies($Deps, $Inventory, [string]$RuntimeVersion) 
     }
 }
 function Assert-PayloadLayout($Lease, $Inventory, [string]$RuntimeVersion) {
-    $required = 'InferenceDoctor.exe','InferenceDoctor.dll','InferenceDoctor.runtimeconfig.json','InferenceDoctor.deps.json',
-        'hostfxr.dll','hostpolicy.dll','coreclr.dll','clrjit.dll','System.Private.CoreLib.dll','System.Runtime.dll',
-        'LICENSE-InferenceDoctor.txt','LICENSE-dotnet.txt','THIRD-PARTY-NOTICES-dotnet.txt'
+    $nativeDlls = 'hostfxr.dll','hostpolicy.dll','coreclr.dll','clrjit.dll','Microsoft.DiaSymReader.Native.amd64.dll'
+    $required = @('InferenceDoctor.exe','InferenceDoctor.dll','InferenceDoctor.runtimeconfig.json','InferenceDoctor.deps.json',
+        'System.Private.CoreLib.dll','System.Runtime.dll',
+        'LICENSE-InferenceDoctor.txt','LICENSE-dotnet.txt','THIRD-PARTY-NOTICES-dotnet.txt') + $nativeDlls
     foreach ($name in $required) { if (!$Inventory.ContainsKey($name)) { throw 'InvalidPayload' } }
     $actualRuntime = Get-PayloadRuntime $Lease
     if ($RuntimeVersion -and $actualRuntime -cne $RuntimeVersion) { throw 'InvalidPayload' }
-    foreach ($name in @('InferenceDoctor.exe','InferenceDoctor.dll','hostfxr.dll','hostpolicy.dll','coreclr.dll','clrjit.dll')) {
+    foreach ($name in (@('InferenceDoctor.exe','InferenceDoctor.dll') + $nativeDlls)) {
         $stream = $Lease.Read($name)
         try {
             $pe = [Reflection.PortableExecutable.PEReader]::new($stream)
