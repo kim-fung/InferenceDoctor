@@ -1,0 +1,56 @@
+{"type":"log","time":0,"level":"info","msg":"llama_completion: load the model and apply lora adapter, if any\n"}
+{"type":"log","time":0,"level":"info","msg":"llama_model_loader: loaded meta data with 20 key-value pairs and 200 tensors from synthetic.gguf (version GGUF V3)\n"}
+{"type":"log","time":0,"level":"info","msg":"llama_prepare_model_devices: using device CUDA0 (Synthetic GPU) (unknown id) - 1024 MiB free\n"}
+{"type":"log","time":0,"level":"info","msg":"print_info: n_layer               = 32\n"}
+{"type":"log","time":0,"level":"info","msg":"print_info: n_layer_all           = 32\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer   0 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer   1 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer   2 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer   3 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer   4 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer   5 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer   6 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer   7 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer   8 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer   9 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  10 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  11 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  12 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  13 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  14 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  15 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  16 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  17 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  18 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  19 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  20 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  21 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  22 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  23 assigned to device CPU, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  24 assigned to device CUDA0, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  25 assigned to device CUDA0, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  26 assigned to device CUDA0, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  27 assigned to device CUDA0, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  28 assigned to device CUDA0, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  29 assigned to device CUDA0, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  30 assigned to device CUDA0, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  31 assigned to device CUDA0, is_swa = 0\n"}
+{"type":"log","time":0,"level":"debug","msg":"load_tensors: layer  32 assigned to device CUDA0, is_swa = 0\n"}
+{"type":"log","time":0,"level":"info","msg":"load_tensors: offloaded 9/33 layers to GPU\n"}
+{"type":"log","time":0,"level":"info","msg":"load_tensors:        CUDA0 model buffer size =    60.00 MiB\n"}
+{"type":"log","time":0,"level":"info","msg":"load_tensors:          CPU model buffer size =    15.00 MiB\n"}
+{"type":"log","time":0,"level":"info","msg":"llama_context:        CPU  output buffer size =     0.01 MiB\n"}
+{"type":"log","time":0,"level":"debug","msg":"llama_context: enumerating backends\n"}
+{"type":"log","time":0,"level":"debug","msg":"llama_context: backend_ptrs.size() = 2\n"}
+{"type":"log","time":0,"level":"none","msg":"SYNTHETIC_IGNORED_OUTPUT\n"}
+{"type":"log","time":0,"level":"info","msg":"common_perf_print:    sampling time =       1.00 ms\n"}
+{"type":"log","time":0,"level":"info","msg":"common_perf_print:    samplers time =       1.00 ms /     2 tokens\n"}
+{"type":"log","time":0,"level":"info","msg":"common_perf_print:        load time =       1.00 ms\n"}
+{"type":"log","time":0,"level":"info","msg":"common_perf_print: prompt eval time =       1.00 ms /     1 tokens (    1.00 ms per token,  1000.00 tokens per second)\n"}
+{"type":"log","time":0,"level":"info","msg":"common_perf_print:        eval time =       1.00 ms /     2 runs   (    0.50 ms per token,  2000.00 tokens per second)\n"}
+{"type":"log","time":0,"level":"info","msg":"common_perf_print:       total time =       3.00 ms /     3 tokens\n"}
+{"type":"log","time":0,"level":"info","msg":"common_perf_print: unaccounted time =       0.00 ms /   0.0 %      (total - sampling - prompt eval - eval) / (total)\n"}
+{"type":"log","time":0,"level":"info","msg":"common_perf_print:    graphs reused =          1\n"}
+{"type":"log","time":0,"level":"info","msg":"common_perf_print:   graph reallocs =          1    /     0        (same size) / (changed size)\n"}
+{"type":"log","time":0,"level":"debug","msg":"~llama_context:      CUDA0 compute buffer size is   1.0000 MiB, matches expectation of   1.0000 MiB\n"}
+{"type":"log","time":0,"level":"debug","msg":"~llama_context:        CPU compute buffer size is   0.0000 MiB, matches expectation of   0.0000 MiB\n"}
